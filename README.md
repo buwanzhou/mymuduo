@@ -55,77 +55,55 @@ sudo make install
 
 这将把头文件安装到`/usr/include/mymuduo`，库文件安装到`/usr/lib`。
 
-## 使用示例
+## 示例程序
 
-### Echo服务器
+项目包含多个示例程序，展示不同功能：
 
-```cpp
-#include <mymuduo/TcpServer.h>
-#include <mymuduo/Logger.h>
-#include <string>
-#include <functional>
-
-class EchoServer
-{
-public:
-    EchoServer(EventLoop *loop, const InetAddress &addr, const std::string &name)
-        : server_(loop, addr, name), loop_(loop)
-    {
-        server_.setConnectionCallback(
-            std::bind(&EchoServer::onConnection, this, std::placeholders::_1));
-        server_.setMessageCallback(
-            std::bind(&EchoServer::onMessage, this,
-                      std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
-        server_.setThreadNum(3);
-    }
-
-    void start() { server_.start(); }
-
-private:
-    void onConnection(const TcpConnectionPtr &conn)
-    {
-        if (conn->connected())
-            LOG_INFO("Connection UP : %s", conn->peerAddress().toIpPort().c_str());
-        else
-            LOG_INFO("Connection DOWN : %s", conn->peerAddress().toIpPort().c_str());
-    }
-
-    void onMessage(const TcpConnectionPtr &conn, Buffer *buf, Timestamp time)
-    {
-        std::string msg = buf->retrieveAllAsString();
-        conn->send(msg);
-        conn->shutdown();
-    }
-
-    EventLoop *loop_;
-    TcpServer server_;
-};
-
-int main()
-{
-    EventLoop loop;
-    InetAddress addr(8000);
-    EchoServer server(&loop, addr, "EchoServer-01");
-    server.start();
-    loop.loop();
-    return 0;
-}
+### 1. Echo服务器（基本示例）
+```bash
+cd build
+./example/example_testserver
+# 测试：echo "hello" | nc localhost 8000
 ```
 
-编译并运行：
+### 2. HTTP服务器
+```bash
+cd build
+./example/example_httpserver
+# 访问：http://localhost:8080/
+```
+
+### 3. 聊天服务器
+```bash
+cd build
+./example/example_chatserver
+# 使用多个终端连接：nc localhost 9000
+```
+
+### 4. 性能测试服务器
+```bash
+cd build
+./example/example_benchmark
+# 使用：echo "test" | nc localhost 9999
+```
+
+### 5. TCP客户端
+```bash
+cd build
+./example/example_tcpclient 127.0.0.1 8000
+# 连接到echo服务器并发送消息
+```
+
+### 编译示例
 
 ```bash
-cd example
-g++ -o testserver testserver.cc -I.. -L../lib -lmymuduo -lpthread -g
-LD_LIBRARY_PATH=../lib ./testserver
+cd build
+make examples  # 编译所有示例
 ```
 
-测试：
+### 示例代码
 
-```bash
-echo "hello" | nc localhost 8000
-# 输出：hello
-```
+更多示例代码请查看 `example/` 目录。
 
 ## 目录结构
 
