@@ -86,6 +86,11 @@ public:
         writerIndex_ += len;
     }
 
+    void append(const std::string& str)
+    {
+        append(str.c_str(), str.size());
+    }
+
     char* beginWrite()
     {
         return begin() + writerIndex_;
@@ -94,6 +99,21 @@ public:
     const char* beginWrite() const
     {
         return begin() + writerIndex_;
+    }
+
+    void hasWritten(size_t len)
+    {
+        writerIndex_ += len;
+    }
+
+    void prepend(const char* data, size_t len)
+    {
+        if (len <= prependableBytes())
+        {
+            readerIndex_ -= len;
+            char* start = begin() + readerIndex_;
+            std::copy<const char*, char*>(data, data + len, start);
+        }
     }
 
     // 从fd上读取数据
@@ -119,7 +139,7 @@ private:
         else
         {
             size_t readalbe = readableBytes();
-            std::copy(begin() + readerIndex_, 
+            std::copy<char*, char*>(begin() + readerIndex_, 
                     begin() + writerIndex_,
                     begin() + kCheapPrepend);
             readerIndex_ = kCheapPrepend;

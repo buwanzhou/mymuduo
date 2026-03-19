@@ -11,3 +11,10 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g -std=c++11 -fPIC")
 aux_source_directory(. SRC_LIST)
 # 编译生成动态库mymuduo
 add_library(mymuduo SHARED ${SRC_LIST})
+
+# 添加测试支持
+enable_testing()
+add_subdirectory(tests)
+
+# 添加示例支持
+add_subdirectory(example)
